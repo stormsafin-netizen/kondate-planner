@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>こんだてプランナー かんたん使い方ガイド</title>
+<style>
+  :root {
+    --accent: #f97316;
+    --accent-soft: #fff3e9;
+    --ink: #1f2937;
+    --sub: #6b7280;
+    --line: #eceff3;
+    --bg: #f7f8fa;
+    --note-bg: #fff7ed;
+    --note-line: #fdba74;
+    --check-bg: #ecfdf5;
+    --check-line: #6ee7b7;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.8;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 64px; }
+
+  header.doc-head {
+    background: linear-gradient(135deg, var(--accent), #fb923c);
+    color: #fff;
+    padding: 28px 16px 32px;
+  }
+  .doc-head-inner { max-width: 720px; margin: 0 auto; }
+  .doc-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 8px; line-height: 1.4; }
+  .doc-lead { margin: 0; opacity: .95; font-size: .95rem; }
+  .doc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .doc-meta span {
+    background: rgba(255,255,255,.2); border-radius: 999px;
+    padding: 4px 12px; font-size: .8rem; font-weight: 600;
+  }
+
+  .goal {
+    background: var(--accent-soft); border: 1px solid var(--note-line);
+    border-radius: var(--radius); padding: 14px 16px; margin: 24px 0;
+    font-size: .92rem;
+  }
+  .goal strong { color: var(--accent); }
+
+  .toc { margin: 24px 0; }
+  .toc h2 { font-size: .95rem; color: var(--sub); margin: 0 0 10px; font-weight: 700; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; counter-reset: toc; }
+  .toc li {
+    counter-increment: toc; position: relative;
+    padding: 6px 6px 6px 34px; font-size: .92rem;
+  }
+  .toc li::before {
+    content: counter(toc); position: absolute; left: 0; top: 6px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: .78rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .step {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 18px 6px; margin: 16px 0; box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .step-head { display: flex; align-items: flex-start; gap: 12px; }
+  .step-num {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .step-num.opt { background: #cbd5e1; }
+  .step-point { margin: 4px 0 0; font-size: 1.08rem; font-weight: 700; line-height: 1.5; }
+  .step-point .tag {
+    font-size: .7rem; font-weight: 700; color: var(--sub);
+    background: #f1f5f9; border-radius: 6px; padding: 2px 8px; margin-left: 6px;
+    vertical-align: middle;
+  }
+  .step-body { padding: 4px 0 12px; }
+
+  details.more {
+    margin: 12px 0 4px; border-top: 1px dashed var(--line); padding-top: 4px;
+  }
+  details.more > summary {
+    list-style: none; cursor: pointer; color: var(--accent);
+    font-size: .9rem; font-weight: 700; padding: 8px 2px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before { content: "＋"; font-weight: 800; }
+  details.more[open] > summary::before { content: "－"; }
+  details.more[open] > summary { color: var(--sub); }
+  .detail-body { padding: 4px 2px 8px; font-size: .95rem; }
+  .detail-body ol, .detail-body ul { padding-left: 1.3em; margin: 8px 0; }
+  .detail-body li { margin: 4px 0; }
+
+  .note {
+    background: var(--note-bg); border-left: 4px solid var(--note-line);
+    border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: .9rem;
+  }
+  .note::before { content: "⚠ "; font-weight: 800; }
+
+  .check {
+    background: var(--check-bg); border-left: 4px solid var(--check-line);
+    border-radius: 8px; padding: 10px 12px; margin: 12px 0 4px; font-size: .9rem;
+  }
+  .check::before { content: "✓ できたか確認： "; font-weight: 800; color: #059669; }
+
+  kbd {
+    background: var(--accent); color: #fff; border-radius: 6px;
+    padding: 1px 8px; font-size: .85rem; font-weight: 700; font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .done {
+    text-align: center; background: var(--check-bg); border: 1px solid var(--check-line);
+    border-radius: var(--radius); padding: 20px 16px; margin: 28px 0 0;
+  }
+  .done h2 { margin: 0 0 6px; color: #059669; }
+
+  @media (max-width: 480px) {
+    .doc-title { font-size: 1.3rem; }
+    .step { padding: 16px 14px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <div class="doc-head-inner">
+    <h1 class="doc-title">こんだてプランナー かんたん使い方ガイド</h1>
+    <p class="doc-lead">はじめての方でも、この順にやれば1週間の献立と買い物リストが作れます。</p>
+    <div class="doc-meta">
+      <span>🕒 所要時間 約3分</span>
+      <span>🎯 対象：はじめての方</span>
+      <span>📱 スマホでもOK</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="goal">
+    <strong>このページのゴール：</strong>読み終わると、1週間分の献立と、そのための買い物リストを
+    自分で作れるようになります。まずは各ステップの<strong>太字の1行</strong>だけ追えばOK。
+    もっと知りたいときは「＋ くわしく見る」を開いてください。
+  </div>
+
+  <nav class="toc">
+    <h2>この手順の流れ</h2>
+    <ol>
+      <li>人数と予算を入力する</li>
+      <li>（任意）冷蔵庫・苦手・ジャンルを選ぶ</li>
+      <li>献立を作るボタンを押す</li>
+      <li>献立を確認・調整する</li>
+      <li>買い物リストを確認する</li>
+    </ol>
+  </nav>
+
+  <!-- ステップ1 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <p class="step-point">人数と予算を入力する</p>
+        <details class="more">
+          <summary>くわしく見る</summary>
+          <div class="detail-body">
+            <ol>
+              <li>アプリを開くと、最初に「設定」の画面が出ます（画面の下に <kbd>設定</kbd> <kbd>献立</kbd> <kbd>買い物</kbd> の3つのボタンがあります）。</li>
+              <li>いちばん上の「家族の人数」で、<strong>大人</strong>と<strong>子ども</strong>の人数を入れます。数字の欄をタップして入力してください。</li>
+              <li>次の「1週間の予算」に、使ってよい金額を入れます（例：10000）。</li>
+            </ol>
+            <div class="note">予算は「食材費のおおよその上限」です。ぴったりでなくて大丈夫。だいたいの金額を入れてください。</div>
+          </div>
+        </details>
+        <div class="check">人数の欄に数字が入り、予算に金額が入っていればOKです。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ステップ2 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="step-num opt">2</div>
+      <div class="step-body">
+        <p class="step-point">冷蔵庫にある物・苦手な物・好きなジャンルを選ぶ<span class="tag">任意</span></p>
+        <details class="more">
+          <summary>くわしく見る</summary>
+          <div class="detail-body">
+            <p>飛ばしてもかまいませんが、選んでおくと献立と買い物リストがより自分に合います。</p>
+            <ul>
+              <li><strong>冷蔵庫にあるもの</strong>：家にすでにある食材をタップします。選んだ食材は買い物リストから外れます。</li>
+              <li><strong>苦手な食材</strong>：お肉・お魚・卵のうち、避けたいものをタップします。</li>
+              <li><strong>好きなジャンル</strong>：和食・洋食・中華から選べます（夕食に反映されます）。「こだわらない」でもOK。</li>
+            </ul>
+            <div class="note">タップして色が変わったものが「選ばれている」状態です。もう一度タップすると解除できます。</div>
+          </div>
+        </details>
+        <div class="check">選んだ項目の見た目が変わっていればOKです。（何も選ばなくても次に進めます）</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ステップ3 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <p class="step-point">「この条件で1週間の献立を作る」を押す</p>
+        <details class="more">
+          <summary>くわしく見る</summary>
+          <div class="detail-body">
+            <ol>
+              <li>設定画面をいちばん下までスクロールします。</li>
+              <li>オレンジ色の <kbd>この条件で1週間の献立を作る</kbd> ボタンを押します。</li>
+              <li>自動で「献立」の画面に切り替わり、7日分の献立が表示されます。</li>
+            </ol>
+          </div>
+        </details>
+        <div class="check">7日分（月〜日）の献立が一覧で表示されていればOKです。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ステップ4 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <p class="step-point">献立を確認して、気に入らなければ作り直す</p>
+        <details class="more">
+          <summary>くわしく見る</summary>
+          <div class="detail-body">
+            <ul>
+              <li><strong>予算の確認</strong>：画面上部のバーで「週合計」と「予算」を見比べられます。</li>
+              <li><strong>作り直す</strong>：右上の「作り直す」を押すと、別の献立の組み合わせに変わります。気に入るまで何度でも押せます。</li>
+              <li><strong>作り方を見る</strong>：料理名をタップすると、その料理の詳細画面が開きます。閉じるときは右上の×を押します。</li>
+            </ul>
+            <div class="note">予算をオーバーしているときは、赤い文字で注意が表示されます。その場合は「作り直す」を押すか、予算を見直してください。</div>
+          </div>
+        </details>
+        <div class="check">予算内におさまり、気に入った献立になっていればOKです。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ステップ5 -->
+  <section class="step">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <p class="step-point">買い物リストを確認する</p>
+        <details class="more">
+          <summary>くわしく見る</summary>
+          <div class="detail-body">
+            <ol>
+              <li>画面下の <kbd>買い物</kbd> ボタンを押します。</li>
+              <li>その献立に必要な食材の一覧と、右上の「合計」金額が表示されます。</li>
+              <li>この画面を見ながら買い物をすればOKです。</li>
+            </ol>
+            <div class="note">ステップ2で「冷蔵庫にある」と選んだ食材は、このリストには出てきません（買わなくてよいため）。</div>
+          </div>
+        </details>
+        <div class="check">買う食材の一覧と、合計金額が表示されていればOKです。</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="done">
+    <h2>おつかれさまでした 🎉</h2>
+    <p>これで1週間の献立と買い物リストが完成です。<br>
+    献立を変えたくなったら、いつでもステップ3の「作り直す」からやり直せます。</p>
+  </div>
+
+</div>
+</body>
+</html>

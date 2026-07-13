@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>手順書テンプレート｜〇〇のやり方</title>
+<!--
+  ▼ 手順書テンプレート（デザイン担当用）
+  使い方:
+   1. このファイルを案件フォルダに index.html としてコピーする
+   2. <title> と .doc-title / .doc-lead を差し替える
+   3. .step ブロックを、手順の数だけ複製して中身を書き換える
+   4. 各ステップは「要点1行（.step-point）」＋「くわしく見る（details）」の二層構造
+   5. 注意は .note、完了確認は .check を使う
+  設計方針: 最初は要点だけを簡潔に。詳細は展開して読み進められるようにする。
+-->
+<style>
+  :root {
+    --accent: #f97316;        /* テーマ色（案件に合わせて変更可） */
+    --accent-soft: #fff3e9;
+    --ink: #1f2937;
+    --sub: #6b7280;
+    --line: #eceff3;
+    --bg: #f7f8fa;
+    --note-bg: #fff7ed;
+    --note-line: #fdba74;
+    --check-bg: #ecfdf5;
+    --check-line: #6ee7b7;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.8;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* ヘッダー */
+  header.doc-head {
+    background: linear-gradient(135deg, var(--accent), #fb923c);
+    color: #fff;
+    padding: 28px 16px 32px;
+  }
+  .doc-head-inner { max-width: 720px; margin: 0 auto; }
+  .doc-title { font-size: 1.5rem; font-weight: 800; margin: 0 0 8px; line-height: 1.4; }
+  .doc-lead { margin: 0; opacity: .95; font-size: .95rem; }
+  .doc-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .doc-meta span {
+    background: rgba(255,255,255,.2); border-radius: 999px;
+    padding: 4px 12px; font-size: .8rem; font-weight: 600;
+  }
+
+  /* このページでできること */
+  .goal {
+    background: var(--accent-soft); border: 1px solid var(--note-line);
+    border-radius: var(--radius); padding: 14px 16px; margin: 24px 0;
+    font-size: .92rem;
+  }
+  .goal strong { color: var(--accent); }
+
+  /* ステップ一覧（現在地の見取り図） */
+  .toc { margin: 24px 0; }
+  .toc h2 { font-size: .95rem; color: var(--sub); margin: 0 0 10px; font-weight: 700; }
+  .toc ol { margin: 0; padding-left: 0; list-style: none; counter-reset: toc; }
+  .toc li {
+    counter-increment: toc; position: relative;
+    padding: 6px 6px 6px 34px; font-size: .92rem;
+  }
+  .toc li::before {
+    content: counter(toc); position: absolute; left: 0; top: 6px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: .78rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ステップ本体 */
+  .step {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 18px 6px; margin: 16px 0; box-shadow: 0 1px 2px rgba(16,24,40,.04);
+  }
+  .step-head { display: flex; align-items: flex-start; gap: 12px; }
+  .step-num {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .step-point { margin: 4px 0 0; font-size: 1.08rem; font-weight: 700; line-height: 1.5; }
+  .step-body { padding: 4px 0 12px; }
+
+  /* くわしく見る（展開式・詳細レイヤー） */
+  details.more {
+    margin: 12px 0 4px; border-top: 1px dashed var(--line); padding-top: 4px;
+  }
+  details.more > summary {
+    list-style: none; cursor: pointer; color: var(--accent);
+    font-size: .9rem; font-weight: 700; padding: 8px 2px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before { content: "＋"; font-weight: 800; }
+  details.more[open] > summary::before { content: "－"; }
+  details.more[open] > summary { color: var(--sub); }
+  .detail-body { padding: 4px 2px 8px; font-size: .95rem; }
+  .detail-body ol, .detail-body ul { padding-left: 1.3em; margin: 8px 0; }
+  .detail-body li { margin: 4px 0; }
+
+  /* 注意ポイント */
+  .note {
+    background: var(--note-bg); border-left: 4px solid var(--note-line);
+    border-radius: 8px; padding: 10px 12px; margin: 12px 0; font-size: .9rem;
+  }
+  .note::before { content: "⚠ "; font-weight: 800; }
+
+  /* 完了確認 */
+  .check {
+    background: var(--check-bg); border-left: 4px solid var(--check-line);
+    border-radius: 8px; padding: 10px 12px; margin: 12px 0 4px; font-size: .9rem;
+  }
+  .check::before { content: "✓ できたか確認： "; font-weight: 800; color: #059669; }
+
+  /* 用語の言い換え */
+  .term { border-bottom: 2px dotted var(--accent); cursor: help; }
+
+  /* フッター */
+  .done {
+    text-align: center; background: var(--check-bg); border: 1px solid var(--check-line);
+    border-radius: var(--radius); padding: 20px 16px; margin: 28px 0 0;
+  }
+  .done h2 { margin: 0 0 6px; color: #059669; }
+
+  @media (max-width: 480px) {
+    .doc-title { font-size: 1.3rem; }
+    .step { padding: 16px 14px 4px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-head">
+  <div class="doc-head-inner">
+    <h1 class="doc-title">〇〇のやり方</h1>
+    <p class="doc-lead">はじめての方でも、この順にやれば完成します。</p>
+    <div class="doc-meta">
+      <span>🕒 所要時間 約○分</span>
+      <span>🎯 対象：はじめての方</span>
+      <span>📱 スマホでもOK</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="goal">
+    <strong>このページのゴール：</strong>読み終わると、〇〇が自分でできるようになります。
+    まずは各ステップの<strong>青い1行</strong>だけを追えばOK。
+    「＋ くわしく見る」を開くと、初めての方向けの操作を1つずつ確認できます。
+  </div>
+
+  <!-- ステップの見取り図（全体像を先に見せる） -->
+  <nav class="toc">
+    <h2>この手順の流れ</h2>
+    <ol>
+      <li>ステップ1の要点</li>
+      <li>ステップ2の要点</li>
+      <li>ステップ3の要点</li>
+    </ol>
+  </nav>
+
+  <!-- ▼ ステップ（この .step ブロックを手順の数だけ複製する） -->
+  <section class="step">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <p class="step-point">〇〇を△△する（動詞から始める1行）</p>
+
+        <details class="more">
+          <summary>くわしく見る</summary>
+          <div class="detail-body">
+            <ol>
+              <li>まず、画面のどこを見るか（例：右上の「□□」ボタン）。</li>
+              <li>次に、何を押す／入力するか。1操作ずつ書く。</li>
+              <li>すると、どうなるか（画面がどう変わるか）。</li>
+            </ol>
+            <div class="note">初めての方がつまずきやすい点をここに書く。</div>
+            <p>専門用語には<span class="term" title="やさしい言い換え">用語</span>のように言い換えを添える。</p>
+          </div>
+        </details>
+
+        <div class="check">〇〇が△△の状態になっていれば成功です。</div>
+      </div>
+    </div>
+  </section>
+  <!-- ▲ ステップここまで -->
+
+  <div class="done">
+    <h2>おつかれさまでした 🎉</h2>
+    <p>これで〇〇は完成です。うまくいかないときは、各ステップの「くわしく見る」を開いて確認してください。</p>
+  </div>
+
+</div>
+</body>
+</html>
